@@ -560,6 +560,11 @@ function make_entry.gen_from_lsp_symbols(opts)
     local filename = utils.if_nil(entry.filename, get_filename(entry.bufnr))
     local symbol_msg = entry.text
     local symbol_type, symbol_name = symbol_msg:match "%[(.+)%]%s+(.*)"
+    if symbol_type then
+      -- Plugins that decorate `vim.lsp.protocol.SymbolKind` with icons would otherwise
+      -- leak them into the type, breaking the `:type:` prefilter and the highlight lookup.
+      symbol_type = symbol_type:gsub("^[^%a]+", "")
+    end
     local ordinal = ""
     if not hidden and filename then
       ordinal = filename .. " "
